@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/marketplace.schema.json",
-  "name": "code-roast",
-  "description": "Code Roast: harsh, educational code reviews with a dashboard.",
+  "name": "greybeard",
+  "description": "Greybeard: harsh, educational code reviews with a dashboard.",
   "owner": {"name": "vbanurag", "url": "https://github.com/vbanurag"},
-  "plugins": [{"name": "code-roast", "description": "Roast a branch, PR or master and track it on a dashboard.", "source": "./", "category": "development"}]
+  "plugins": [{"name": "greybeard", "description": "Roast a branch, PR or master and track it on a dashboard.", "source": "./", "category": "development"}]
 }

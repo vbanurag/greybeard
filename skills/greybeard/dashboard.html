@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Code Roast</title>
+<title>Greybeard</title>
 <style>
 :root{
   --bg:#0b0c10;--panel:#14161c;--panel2:#1b1e26;--line:#262a35;--text:#e8eaf0;--muted:#8b91a1;
@@ -95,7 +95,7 @@ pre{background:#0b0c10;border:1px solid var(--line);border-radius:10px;padding:1
 <body>
 <div class="app">
   <aside>
-    <div class="brand"><span class="flame">🔥</span>Code Roast</div>
+    <div class="brand"><span class="flame">🧔</span>Greybeard</div>
     <div class="label">Projects</div>
     <div id="projects"></div>
   </aside>
@@ -156,7 +156,7 @@ function render(){
   sidebar();
   const main = document.getElementById("main");
   const rs = DATA[state.project];
-  if (!rs){ main.innerHTML = `<div class="empty"><div><div style="font-size:48px">🔥</div><h2>No roasts yet</h2><p>Run <code>/code-roast</code> in a repo to light the first one.</p></div></div>`; return; }
+  if (!rs){ main.innerHTML = `<div class="empty"><div><div style="font-size:48px">🔥</div><h2>No roasts yet</h2><p>Run <code>/greybeard</code> in a repo to light the first one.</p></div></div>`; return; }
   const idx = state.idx ?? rs.length-1, r = rs[idx], F = r.findings;
   const byCat = c => F.filter(f=>f.category===c).length;
   const sevCount = s => F.filter(f=>f.severity===s).length;

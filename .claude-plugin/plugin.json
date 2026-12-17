@@ -1,9 +1,10 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
-  "name": "code-roast",
-  "version": "0.1.0",
-  "description": "Brutal code roast of a branch, PR or master — clean code, design patterns, anti-patterns, best practices, library alternatives, CPU — with a per-project dashboard and PDF export.",
+  "name": "greybeard",
+  "version": "0.2.0",
+  "description": "Greybeard: a 25-year principal engineer brutally roasts a branch, PR or master — clean code, design patterns, anti-patterns, best practices, library alternatives, CPU — with a per-project dashboard and PDF export.",
   "author": {"name": "vbanurag", "url": "https://github.com/vbanurag"},
   "keywords": ["code-review", "roast", "clean-code", "dashboard"],
-  "license": "MIT"
+  "license": "MIT",
+  "types": "./types/index.d.ts"
 }

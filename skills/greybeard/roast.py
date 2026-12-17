@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""code-roast: store roast JSON per project, render the dashboard, export PDF. Stdlib only.
+"""greybeard: store roast JSON per project, render the dashboard, export PDF. Stdlib only.
 
 Usage: roast.py add <file.json> | render | open | pdf <project> | selftest
 """
@@ -11,7 +11,7 @@ import urllib.parse
 from datetime import datetime
 from pathlib import Path
 
-HOME = Path.home() / ".code-roast"
+HOME = Path.home() / ".greybeard"
 DATA = HOME / "data"
 DASH = HOME / "dashboard.html"
 TEMPLATE = Path(__file__).with_name("dashboard.html")
