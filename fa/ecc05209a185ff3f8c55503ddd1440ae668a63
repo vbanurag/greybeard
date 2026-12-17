@@ -1,0 +1,41 @@
+.claude-plugin/plugin.json
+  s_0e0e2e2becdcad::t_31b22014883c79 3,8-9
+  s_0e0e2e2becdcad::t_c23309d9ea8837 5
+  s_0e0e2e2becdcad::t_b1833edc18abb9 4
+skills/greybeard/roast.py
+  s_0e0e2e2becdcad::t_31b22014883c79 1-111
+skills/greybeard/SKILL.md
+  s_0e0e2e2becdcad::t_31b22014883c79 1-87
+hooks/hooks.json
+  s_0e0e2e2becdcad::t_41ad8b4eb88215 1
+README.md
+  s_0e0e2e2becdcad::t_31b22014883c79 1,3,5,8-9,11
+  s_0e0e2e2becdcad::t_eaf28cf7554df9 12-13
+skills/greybeard/dashboard.html
+  s_0e0e2e2becdcad::t_c23309d9ea8837 98
+  s_0e0e2e2becdcad::t_31b22014883c79 1-97,99-208
+hooks/register.tsx
+  s_0e0e2e2becdcad::t_602dc3e95d619e 2,9
+  s_0e0e2e2becdcad::t_41ad8b4eb88215 1,3-8,10-14,16-29,31-62
+  s_0e0e2e2becdcad::t_6d0ba7ef7fb917 15,30
+types/index.d.ts
+  s_0e0e2e2becdcad::t_41ad8b4eb88215 1-13
+.claude-plugin/marketplace.json
+  s_0e0e2e2becdcad::t_31b22014883c79 3-4,6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "faecc05209a185ff3f8c55503ddd1440ae668a63",
+  "prompts": {},
+  "sessions": {
+    "s_0e0e2e2becdcad": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1b71991a-41cd-4443-9a15-9d8afaae9539",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "anurag sharma <anurag1.sharma@1mg.com>"
+    }
+  }
+}
