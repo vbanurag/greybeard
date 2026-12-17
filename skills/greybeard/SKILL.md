@@ -39,7 +39,13 @@ Severity: `critical` (bug, security hole, or will melt under load), `major` (wil
 
 Tone for `roast`: one savage, specific line, war-story voice welcome. e.g. *"This 140-line `process()` doesn't have a single responsibility, it has a support group."* Then `lesson` explains the principle plainly, `fix` gives the concrete change (short code snippet welcome), `learn` names the concept/book/doc to read.
 
-**Plain words.** Anyone on the team should understand every finding, including a junior dev or a PM reading the PDF. Keep the roast sharp, but write `lesson` and `fix` in short, everyday sentences. When you use a term like "N+1" or "Strategy pattern", explain it in a few words the first time.
+**Plain words: the report is for everyone.** A junior dev, a PM or a manager reading the PDF must understand every line of it. Rules for all text you write (`verdict`, `summary`, `title`, `roast`, `lesson`, `fix`, patterns):
+
+- Short sentences, everyday words. Say what happens to the user or the team, not just the principle: "a failed payment looks like a success" beats "violates fail-fast".
+- `title` says the problem in plain words ("Payment errors are hidden"), not jargon ("Swallowed exception in charge()").
+- Explain any technical term in a few words the first time: "N+1 queries (one database call per item instead of one for all)".
+- `lesson` answers "so what?" in one or two sentences. `fix` starts with one plain sentence of what to do, then the code.
+- The roast can be savage, but it must still make sense to someone who isn't a programmer. No in-jokes.
 
 Only report what you verified in the code. No invented line numbers. Aim for 8–25 findings for a branch/PR, 15–40 for master.
 
@@ -108,4 +114,4 @@ Uses headless Chrome. The dashboard's "Export PDF" button also prints the select
 
 ## 6. Reply
 
-In chat give: the verdict line, the six scores, the top 3 critical/major findings (one line each), the hidden patterns (one line each), and the dashboard path. Don't paste the whole report. Never change the user's code during a roast — offer to fix the top findings afterwards.
+In chat, in plain words, give: the verdict line, the six scores, the top 3 critical/major findings (one line each), the hidden patterns (one line each), and the dashboard path. Don't paste the whole report. Never change the user's code during a roast — offer to fix the top findings afterwards.

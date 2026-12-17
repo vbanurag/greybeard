@@ -1,4 +1,4 @@
-# Greybeard v0.4.0: cut the slop, challenge every line
+# Greybeard v0.4.1: cut the slop, challenge every line
 
 ## The problem
 
@@ -57,6 +57,7 @@ A band row above the prompt shows the current repo's last score, with buttons to
 
 ## What's new
 
+- **0.4.1**: a report anyone can read. Every section says in plain words what it shows ("Issues by urgency", "Score over time: is it getting better?"), each score explains its question ("Is it easy to read?"), every issue says how urgent it is (fix now, fix soon, nice to fix), and the roast itself must make sense to a PM or a junior dev, with any technical term explained the first time it appears.
 - **0.4.0**: hidden patterns. Greybeard now steps back from single lines and finds habits that span files: the same mistake in five places, copy-paste that has drifted, files that always change together in git history, secret rules nobody wrote down, and three ways of doing one thing. Each pattern lists its files, what was seen, why it hurts and the fix, in its own dashboard section. Lessons and fixes are now written in plain words anyone on the team can follow.
 
 - **0.3.0**: the first release. Roasts of a branch, a PR or master; the dashboard, Hall of shame, PDF export and band row.

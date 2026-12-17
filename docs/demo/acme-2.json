@@ -7,7 +7,7 @@
   "commit": "4f2c9e1"
  },
  "verdict": "It works the way a Jenga tower works: right up until someone touches it.",
- "summary": "Core flows are correct, but PaymentService has become the place where every idea goes to live forever. Swallowed exceptions around money and an O(n\u00b2) reconciliation are the two things that will page you. Biggest lesson: split by reason-to-change, and never be quiet about a failed charge.",
+ "summary": "The main payment flows work, but one file (PaymentService) now does almost everything, so every change risks breaking something else. Two things will cause real trouble: payment errors are hidden, so a failed charge can look like a success, and the nightly reconciliation slows down sharply as orders grow. Biggest lesson: give each file one job, and never stay quiet when money fails to move.",
  "wins": [
   "Idempotency keys on every charge \u2014 someone here has been burned before.",
   "Reconciliation has real fixtures, not mocks of mocks.",

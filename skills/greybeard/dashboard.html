@@ -66,6 +66,8 @@ select{appearance:none;background:var(--card);color:var(--text);border:1px solid
 .grid{display:grid;gap:16px}
 .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:20px;backdrop-filter:blur(12px);box-shadow:0 1px 0 rgba(255,255,255,.03) inset,0 10px 30px rgba(0,0,0,.12)}
 .card h3{margin:0 0 14px;font-size:13px;font-weight:650;color:var(--text2);display:flex;align-items:center;gap:8px;text-transform:uppercase;letter-spacing:.06em}
+.card h3 .sub,.legend .sub,p.sub{text-transform:none;letter-spacing:0;font-weight:450;color:var(--muted);font-size:12px}
+.card h3 .sub{margin-left:auto}
 .card h3 svg.i{width:15px;height:15px;color:var(--muted)}
 
 .hero{display:grid;grid-template-columns:auto 1fr;gap:30px;align-items:center;position:relative;overflow:hidden}
@@ -234,6 +236,8 @@ const LOGO = "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.
 const CATS = {clean_code:"Clean code",design_patterns:"Design patterns",anti_patterns:"Anti-patterns",best_practices:"Best practices",libraries:"Libraries",cpu:"CPU / perf"};
 const CAT_COLOR = {clean_code:"#8b7cff",design_patterns:"#5b9dff",anti_patterns:"#ff4d63",best_practices:"#22c58b",libraries:"#ffb020",cpu:"#ff6a3d"};
 const SEV = ["critical","major","minor"];
+const SEV_PLAIN = {critical:"fix now",major:"fix soon",minor:"nice to fix"};
+const CAT_PLAIN = {clean_code:"Is it easy to read?",design_patterns:"Is it easy to change later?",anti_patterns:"Known bad habits",best_practices:"Safe, tested, handles errors?",libraries:"Is there a better ready-made tool?",cpu:"Does it waste time or memory?"};
 const SEV_COLOR = {critical:"var(--crit)",major:"var(--major)",minor:"var(--minor)"};
 const q = new URLSearchParams(location.search);
 const PRINT = q.has("print");
@@ -280,8 +284,8 @@ function donut(F){
   const segs = SEV.map(s=>{const n=F.filter(f=>f.severity===s).length, len=C*n/total;
     const el = `<circle cx="60" cy="60" r="${R}" fill="none" stroke="${SEV_COLOR[s]}" stroke-width="14" stroke-dasharray="${len} ${C-len}" stroke-dashoffset="${-acc}" transform="rotate(-90 60 60)"/>`; acc += len; return n?el:"";}).join("");
   return `<div class="donut"><svg viewBox="0 0 120 120" width="128" height="128"><circle cx="60" cy="60" r="${R}" fill="none" stroke="var(--line)" stroke-width="14"/>${segs}
-    <text x="60" y="58" text-anchor="middle" font-size="24" font-weight="800" fill="var(--text)">${F.length}</text><text x="60" y="76" text-anchor="middle" font-size="10" fill="var(--muted)">findings</text></svg>
-    <div class="legend">${SEV.map(s=>`<div><i style="background:${SEV_COLOR[s]}"></i>${s[0].toUpperCase()+s.slice(1)}<b>${F.filter(f=>f.severity===s).length}</b></div>`).join("")}</div></div>`;
+    <text x="60" y="58" text-anchor="middle" font-size="24" font-weight="800" fill="var(--text)">${F.length}</text><text x="60" y="76" text-anchor="middle" font-size="10" fill="var(--muted)">issues</text></svg>
+    <div class="legend">${SEV.map(s=>`<div><i style="background:${SEV_COLOR[s]}"></i>${s[0].toUpperCase()+s.slice(1)} <span class="sub">${SEV_PLAIN[s]}</span><b>${F.filter(f=>f.severity===s).length}</b></div>`).join("")}</div></div>`;
 }
 
 function trend(rs){
@@ -319,7 +323,7 @@ function findingCard(f){
   const c = CAT_COLOR[f.category];
   return `<div class="card finding ${f.severity}">
     <div class="fh"><span class="ic" style="background:${c}22;color:${c}">${ic(f.category)}</span><div style="flex:1;min-width:0">
-      <div class="fmeta"><span class="sev ${f.severity}">${f.severity}</span><span class="chip-s">${esc(CATS[f.category])}</span><span class="loc">${ic("file")}${esc(f.file)}${f.line?":"+esc(f.line):""}</span></div>
+      <div class="fmeta"><span class="sev ${f.severity}" title="${SEV_PLAIN[f.severity]}">${f.severity} · ${SEV_PLAIN[f.severity]}</span><span class="chip-s">${esc(CATS[f.category])}</span><span class="loc">${ic("file")}${esc(f.file)}${f.line?":"+esc(f.line):""}</span></div>
       <h4>${esc(f.title)}</h4></div></div>
     <div class="quote">“${esc(f.roast)}”</div>
     <div class="fb"><div><h5>${ic("bulb")}Why it matters</h5><p>${esc(f.lesson)}</p></div>
@@ -330,7 +334,7 @@ function findingCard(f){
 function patternCard(p){
   return `<div class="card finding pattern ${p.severity}">
     <div class="fh"><span class="ic" style="background:color-mix(in srgb,var(--fire) 14%,transparent);color:var(--fire)">${ic("eye")}</span><div style="flex:1;min-width:0">
-      <div class="fmeta"><span class="sev ${p.severity}">${p.severity}</span><span class="chip-s">${p.files.length} files</span></div>
+      <div class="fmeta"><span class="sev ${p.severity}" title="${SEV_PLAIN[p.severity]}">${p.severity} · ${SEV_PLAIN[p.severity]}</span><span class="chip-s">${p.files.length} files</span></div>
       <h4>${esc(p.name)}</h4></div></div>
     <div class="pfiles">${p.files.map(f=>`<span class="chip-s" data-file="${esc(f)}" title="Show findings in this file">${ic("file")}${esc(f)}</span>`).join("")}</div>
     <div class="fb"><div><h5>${ic("eye")}What I saw</h5><p>${esc(p.seen)}</p><h5 style="margin-top:12px">${ic("bulb")}Why it hurts</h5><p>${esc(p.why)}</p></div>
@@ -364,26 +368,26 @@ function render(){
     <div class="card hero">${ring(r.overall)}<div>
       <div class="says"><img src="${LOGO}" alt="">Greybeard says</div>
       <p class="verdict">${esc(r.verdict)}</p><p class="summary">${esc(r.summary||"")}</p>
-      <div class="kpis"><div class="kpi"><b>${F.length}</b><span>findings</span></div><div class="kpi"><b style="color:var(--crit)">${F.filter(f=>f.severity==="critical").length}</b><span>critical</span></div>
-        <div class="kpi"><b>${new Set(F.map(f=>f.file)).size}</b><span>files hit</span></div>${r.patterns?.length?`<div class="kpi"><b>${r.patterns.length}</b><span>hidden patterns</span></div>`:""}<div class="kpi"><b>${rs.length}</b><span>roasts</span></div>${delta?`<div class="kpi"><b>${delta}</b><span>vs previous</span></div>`:""}</div>
+      <div class="kpis"><div class="kpi"><b>${F.length}</b><span>issues</span></div><div class="kpi"><b style="color:var(--crit)">${F.filter(f=>f.severity==="critical").length}</b><span>fix now</span></div>
+        <div class="kpi"><b>${new Set(F.map(f=>f.file)).size}</b><span>files with issues</span></div>${r.patterns?.length?`<div class="kpi"><b>${r.patterns.length}</b><span>hidden patterns</span></div>`:""}<div class="kpi"><b>${rs.length}</b><span>roasts</span></div>${delta?`<div class="kpi"><b>${delta}</b><span>vs previous</span></div>`:""}</div>
     </div></div>
 
     <div class="grid row2">
-      <div class="card radar"><h3>${ic("radar")}Six axes</h3>${radar(r.scores)}</div>
-      <div class="card"><h3>${ic("list")}Scorecard</h3><div class="cats">${Object.entries(CATS).map(([k,l])=>`<div class="cat" data-jump="${k}">
+      <div class="card radar"><h3>${ic("radar")}Six scores <span class="sub">higher is better</span></h3>${radar(r.scores)}</div>
+      <div class="card"><h3>${ic("list")}Scorecard <span class="sub">click one to see its issues</span></h3><div class="cats">${Object.entries(CATS).map(([k,l])=>`<div class="cat" data-jump="${k}">
         <span class="ic" style="background:${CAT_COLOR[k]}22;color:${CAT_COLOR[k]}">${ic(k)}</span><div class="body"><div class="t">${l}<b style="color:${color(r.scores[k])}">${r.scores[k]}<small>/10</small></b></div>
-        <div class="bar"><i style="width:${r.scores[k]*10}%;background:${CAT_COLOR[k]}"></i></div><small>${byCat(k)} finding${byCat(k)===1?"":"s"}</small></div></div>`).join("")}</div></div>
+        <div class="bar"><i style="width:${r.scores[k]*10}%;background:${CAT_COLOR[k]}"></i></div><small>${CAT_PLAIN[k]} · ${byCat(k)} issue${byCat(k)===1?"":"s"}</small></div></div>`).join("")}</div></div>
     </div>
 
     <div class="grid row3">
-      <div class="grid"><div class="card"><h3>${ic("pie")}Damage report</h3>${donut(F)}</div>
-      <div class="card trend"><h3>${ic("trend")}Score trend</h3>${trend(rs)}</div></div>
-      <div class="card shame"><h3>${ic("flame")}Hall of shame</h3><ul>${files.map(([f,n])=>shameRow(F,f,n,maxF)).join("")}</ul>
-        ${r.wins?.length?`<div class="wins"><h3 style="margin-bottom:6px">${ic("award")}Grudging respect</h3>${r.wins.map(w=>`<div>${ic("check")}${esc(w)}</div>`).join("")}</div>`:""}</div>
+      <div class="grid"><div class="card"><h3>${ic("pie")}Issues by urgency</h3>${donut(F)}</div>
+      <div class="card trend"><h3>${ic("trend")}Score over time <span class="sub">is it getting better?</span></h3>${trend(rs)}</div></div>
+      <div class="card shame"><h3>${ic("flame")}Hall of shame <span class="sub">files with the most issues · click one</span></h3><ul>${files.map(([f,n])=>shameRow(F,f,n,maxF)).join("")}</ul>
+        ${r.wins?.length?`<div class="wins"><h3 style="margin-bottom:6px">${ic("award")}What's done well</h3>${r.wins.map(w=>`<div>${ic("check")}${esc(w)}</div>`).join("")}</div>`:""}</div>
     </div>
   </div>
 
-  ${r.patterns?.length?`<div class="sec-title"><h2 style="display:flex;align-items:center;gap:8px">${ic("eye")}Hidden patterns</h2><span class="chip-s">habits across ${new Set(r.patterns.flatMap(p=>p.files)).size} files</span></div>
+  ${r.patterns?.length?`<div class="sec-title"><div><h2 style="display:flex;align-items:center;gap:8px">${ic("eye")}Hidden patterns</h2><p class="sub" style="margin:4px 0 0">Habits that repeat across files. You won't see them by reading one file at a time.</p></div><span class="chip-s">habits across ${new Set(r.patterns.flatMap(p=>p.files)).size} files</span></div>
   <div class="grid">${r.patterns.map(patternCard).join("")}</div>`:""}
 
   <div class="sec-title" id="findings"><h2>Findings</h2><span style="display:flex;gap:10px;align-items:center">${state.file?`<span class="filechip">${ic("file")}${esc(state.file)}<button id="clearfile" title="Show all files">×</button></span>`:""}<span style="color:var(--muted);font-size:13px">${shown.length} of ${F.length} shown</span></span></div>

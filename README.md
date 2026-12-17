@@ -50,6 +50,7 @@ The band above the prompt shows the current repo's last score with **Roast branc
 
 - Score ring with grade, Greybeard's verdict, six-axis radar and scorecard
 - Damage report, score trend across roasts, history picker
+- Written for everyone: each score asks a plain question, each issue says how urgent it is, and jargon gets explained
 - **Hidden patterns**: habits across files, each with the files involved (click one to filter)
 - **Hall of shame**: worst files with the kinds of issues in each — click one to see only its findings
 - Findings filterable by axis, severity, file and text; one-click copy of every fix
