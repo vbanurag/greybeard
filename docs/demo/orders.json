@@ -1,0 +1,58 @@
+{
+ "project": "orders-api",
+ "scope": {
+  "mode": "pr",
+  "ref": "482",
+  "base": "main",
+  "commit": "a91be03"
+ },
+ "date": "2026-12-15T09:00:00",
+ "verdict": "Clean enough to frame. Fast enough to regret.",
+ "summary": "Readable and well-tested; the hot path serialises the same payload three times.",
+ "scores": {
+  "clean_code": 8,
+  "design_patterns": 7,
+  "anti_patterns": 7,
+  "best_practices": 8,
+  "libraries": 6,
+  "cpu": 4
+ },
+ "findings": [
+  {
+   "category": "cpu",
+   "severity": "major",
+   "file": "src/payments/reconcile.py",
+   "line": 52,
+   "title": "O(n\u00b2) reconciliation loop",
+   "roast": "Nested loop over 200k ledger rows. Your CPU fan is filing a grievance.",
+   "lesson": "Index one side in a dict first: O(n) instead of O(n\u00b2). At 200k rows that's seconds versus hours.",
+   "fix": "by_ref = {t.ref: t for t in ledger}\nfor p in payouts:\n    match = by_ref.get(p.ref)",
+   "learn": "Big-O basics \u00b7 Python dict lookups"
+  },
+  {
+   "category": "cpu",
+   "severity": "major",
+   "file": "src/payments/validators.py",
+   "line": 17,
+   "title": "Regex compiled on every call",
+   "roast": "Compiling the same IBAN regex 10k times a second like it owes you money.",
+   "lesson": "re.compile at module level runs once; inline patterns re-hit the cache lookup every call.",
+   "fix": "IBAN = re.compile(r'^[A-Z]{2}\\d{2}[A-Z0-9]{11,30}$')",
+   "learn": "py-spy \u00b7 profiling hot paths"
+  },
+  {
+   "category": "libraries",
+   "severity": "minor",
+   "file": "src/payments/http.py",
+   "line": 9,
+   "title": "requests inside async handlers",
+   "roast": "Blocking `requests.post` inside `async def`. The event loop is just a very expensive sleep now.",
+   "lesson": "requests is sync; it blocks the loop for every in-flight call. httpx.AsyncClient keeps it concurrent.",
+   "fix": "async with httpx.AsyncClient(timeout=5) as c:\n    r = await c.post(url, json=body)",
+   "learn": "httpx docs \u00b7 async client"
+  }
+ ],
+ "wins": [
+  "Tests read like a spec."
+ ]
+}

@@ -19,7 +19,7 @@ Parse the user's args. Default: current branch vs its base.
 | PR | `pr <number>` | `gh pr diff <n>` if `gh` exists, else `git fetch origin pull/<n>/head:roast-pr-<n>` and diff that against base. Never check it out. |
 | master | `master` | The whole repo on master: `git ls-files`, focus on the biggest / most-changed files (`git log --format= --name-only -n 300 \| sort \| uniq -c \| sort -rn \| head -30`). Read code with `git show master:<path>` so the working tree is untouched. |
 
-Other commands: `dashboard` → step 4 only. `pdf [project]` → step 5 only.
+Other commands: `dashboard` → `python3 $ROAST open` only. `pdf [project]` → step 5 only.
 
 Read the diff **and the surrounding code it touches** (callers, the classes it extends). Respect project rules: if the repo has CLAUDE.md or a code-standards skill, violations of it are fair game and count as `best_practices`.
 

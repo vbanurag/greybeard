@@ -1,0 +1,137 @@
+{
+ "project": "acme-payments",
+ "scope": {
+  "mode": "branch",
+  "ref": "feat/payouts-v2",
+  "base": "main",
+  "commit": "4f2c9e1"
+ },
+ "verdict": "It works the way a Jenga tower works: right up until someone touches it.",
+ "summary": "Core flows are correct, but PaymentService has become the place where every idea goes to live forever. Swallowed exceptions around money and an O(n\u00b2) reconciliation are the two things that will page you. Biggest lesson: split by reason-to-change, and never be quiet about a failed charge.",
+ "wins": [
+  "Idempotency keys on every charge \u2014 someone here has been burned before.",
+  "Reconciliation has real fixtures, not mocks of mocks.",
+  "Type hints on the public API."
+ ],
+ "date": "2026-12-02T10:15:00",
+ "scores": {
+  "clean_code": 3,
+  "design_patterns": 4,
+  "anti_patterns": 2,
+  "best_practices": 4,
+  "libraries": 5,
+  "cpu": 3
+ },
+ "findings": [
+  {
+   "category": "anti_patterns",
+   "severity": "critical",
+   "file": "src/payments/service.py",
+   "line": 88,
+   "title": "PaymentService is a God class",
+   "roast": "This class does billing, retries, emails and logging. I've seen smaller monoliths get their own on-call rotation.",
+   "lesson": "One class, one reason to change. Every new feature here touches the same 900 lines and the same 14 mocks.",
+   "fix": "class RefundPolicy: ...\nclass PaymentGateway: ...\nclass ReceiptMailer: ...",
+   "learn": "Clean Code ch. 10 \u00b7 SRP"
+  },
+  {
+   "category": "best_practices",
+   "severity": "critical",
+   "file": "src/payments/service.py",
+   "line": 141,
+   "title": "Bare except swallows gateway timeouts",
+   "roast": "`except: pass` around a charge. In 2009 that exact line double-charged 3,000 customers on a Friday night.",
+   "lesson": "A swallowed exception turns a loud failure into silent data corruption. Catch the specific error, log it, re-raise or compensate.",
+   "fix": "except GatewayTimeout as e:\n    log.warning('charge timeout', exc_info=e)\n    raise",
+   "learn": "Release It! \u00b7 Stability patterns"
+  },
+  {
+   "category": "cpu",
+   "severity": "major",
+   "file": "src/payments/reconcile.py",
+   "line": 52,
+   "title": "O(n\u00b2) reconciliation loop",
+   "roast": "Nested loop over 200k ledger rows. Your CPU fan is filing a grievance.",
+   "lesson": "Index one side in a dict first: O(n) instead of O(n\u00b2). At 200k rows that's seconds versus hours.",
+   "fix": "by_ref = {t.ref: t for t in ledger}\nfor p in payouts:\n    match = by_ref.get(p.ref)",
+   "learn": "Big-O basics \u00b7 Python dict lookups"
+  },
+  {
+   "category": "cpu",
+   "severity": "major",
+   "file": "src/payments/validators.py",
+   "line": 17,
+   "title": "Regex compiled on every call",
+   "roast": "Compiling the same IBAN regex 10k times a second like it owes you money.",
+   "lesson": "re.compile at module level runs once; inline patterns re-hit the cache lookup every call.",
+   "fix": "IBAN = re.compile(r'^[A-Z]{2}\\d{2}[A-Z0-9]{11,30}$')",
+   "learn": "py-spy \u00b7 profiling hot paths"
+  },
+  {
+   "category": "design_patterns",
+   "severity": "major",
+   "file": "src/payments/service.py",
+   "line": 203,
+   "title": "if/elif ladder over payment providers",
+   "roast": "Seven elifs on provider name. Adding provider eight means editing the core again \u2014 the Open/Closed principle is weeping.",
+   "lesson": "Use Strategy: one class per provider behind a common interface, picked from a registry.",
+   "fix": "PROVIDERS = {'stripe': StripeGateway, 'razorpay': RazorpayGateway}\ngateway = PROVIDERS[name](cfg)",
+   "learn": "Design Patterns (GoF) \u00b7 Strategy"
+  },
+  {
+   "category": "libraries",
+   "severity": "minor",
+   "file": "src/payments/http.py",
+   "line": 9,
+   "title": "requests inside async handlers",
+   "roast": "Blocking `requests.post` inside `async def`. The event loop is just a very expensive sleep now.",
+   "lesson": "requests is sync; it blocks the loop for every in-flight call. httpx.AsyncClient keeps it concurrent.",
+   "fix": "async with httpx.AsyncClient(timeout=5) as c:\n    r = await c.post(url, json=body)",
+   "learn": "httpx docs \u00b7 async client"
+  },
+  {
+   "category": "libraries",
+   "severity": "minor",
+   "file": "src/payments/retry.py",
+   "line": 1,
+   "title": "Hand-rolled retry with sleep",
+   "roast": "A 60-line homemade retry with fixed sleeps. tenacity has been doing this right since 2016.",
+   "lesson": "Exponential backoff with jitter avoids thundering herds; libraries get the edge cases right.",
+   "fix": "@retry(stop=stop_after_attempt(4), wait=wait_random_exponential(max=8))",
+   "learn": "tenacity docs"
+  },
+  {
+   "category": "clean_code",
+   "severity": "major",
+   "file": "src/payments/reconcile.py",
+   "line": 12,
+   "title": "Function named `process2`",
+   "roast": "`process2`. Was `process` taken, or just your will to name things?",
+   "lesson": "Names are the cheapest documentation. Name the outcome, not the order you wrote it in.",
+   "fix": "def match_payouts_to_ledger(...):",
+   "learn": "Clean Code ch. 2 \u00b7 Meaningful names"
+  },
+  {
+   "category": "clean_code",
+   "severity": "minor",
+   "file": "src/payments/service.py",
+   "line": 77,
+   "title": "Magic number 86400",
+   "roast": "86400 sprinkled in three places. Future you will grep for it at 3 a.m.",
+   "lesson": "Named constants explain intent and change in one place.",
+   "fix": "SETTLEMENT_WINDOW = timedelta(days=1)",
+   "learn": "Refactoring \u00b7 Replace magic literal"
+  },
+  {
+   "category": "anti_patterns",
+   "severity": "major",
+   "file": "src/orders/models.py",
+   "line": 30,
+   "title": "Mutable default argument",
+   "roast": "`items=[]` as a default. Every order now shares one shopping cart. Communism, but for bugs.",
+   "lesson": "Defaults are evaluated once at definition time; the list is shared across calls.",
+   "fix": "def __init__(self, items: list | None = None):\n    self.items = items or []",
+   "learn": "Python gotchas \u00b7 mutable defaults"
+  }
+ ]
+}

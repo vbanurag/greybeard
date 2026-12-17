@@ -45,6 +45,7 @@ def add(path: str) -> Path:
     r["overall"] = round(sum(r["scores"][c] for c in CATEGORIES) / len(CATEGORIES), 1)
     out = DATA / r["project"] / f"{r['date'].replace(':', '-')}.json"
     out.parent.mkdir(parents=True, exist_ok=True)
+    out.unlink(missing_ok=True)  # so a stale PDF from earlier today cannot pass the check below
     out.write_text(json.dumps(r, indent=2))
     render()
     print(f"stored {out}\noverall {r['overall']}/10 · {len(r['findings'])} findings\ndashboard {DASH}")
@@ -79,10 +80,12 @@ def pdf(project: str) -> Path:
     render()
     out = HOME / "pdf" / f"{project}-{datetime.now():%Y-%m-%d}.pdf"
     out.parent.mkdir(parents=True, exist_ok=True)
+    out.unlink(missing_ok=True)  # so a stale PDF from earlier today cannot pass the check below
     url = f"{DASH.as_uri()}?project={urllib.parse.quote(project)}&print=1"
     subprocess.run([chrome, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
                     "--virtual-time-budget=3000", f"--print-to-pdf={out}", url],
-                   check=True, capture_output=True)
+                   capture_output=True)  # Chrome can exit non-zero on teardown after writing the PDF
+    assert out.exists() and out.stat().st_size > 0, "Chrome did not write the PDF — use the dashboard's Export PDF button"
     print(out)
     return out
 

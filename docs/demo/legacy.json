@@ -1,0 +1,55 @@
+{
+ "project": "legacy-billing",
+ "scope": {
+  "mode": "master",
+  "ref": "master",
+  "base": null,
+  "commit": "0d0d0d0"
+ },
+ "date": "2026-12-10T18:20:00",
+ "verdict": "Older than some of the engineers maintaining it, and twice as stubborn.",
+ "summary": "Whole-repo roast.",
+ "scores": {
+  "clean_code": 2,
+  "design_patterns": 3,
+  "anti_patterns": 2,
+  "best_practices": 3,
+  "libraries": 2,
+  "cpu": 4
+ },
+ "findings": [
+  {
+   "category": "anti_patterns",
+   "severity": "critical",
+   "file": "src/payments/service.py",
+   "line": 88,
+   "title": "PaymentService is a God class",
+   "roast": "This class does billing, retries, emails and logging. I've seen smaller monoliths get their own on-call rotation.",
+   "lesson": "One class, one reason to change. Every new feature here touches the same 900 lines and the same 14 mocks.",
+   "fix": "class RefundPolicy: ...\nclass PaymentGateway: ...\nclass ReceiptMailer: ...",
+   "learn": "Clean Code ch. 10 \u00b7 SRP"
+  },
+  {
+   "category": "best_practices",
+   "severity": "critical",
+   "file": "src/payments/service.py",
+   "line": 141,
+   "title": "Bare except swallows gateway timeouts",
+   "roast": "`except: pass` around a charge. In 2009 that exact line double-charged 3,000 customers on a Friday night.",
+   "lesson": "A swallowed exception turns a loud failure into silent data corruption. Catch the specific error, log it, re-raise or compensate.",
+   "fix": "except GatewayTimeout as e:\n    log.warning('charge timeout', exc_info=e)\n    raise",
+   "learn": "Release It! \u00b7 Stability patterns"
+  },
+  {
+   "category": "anti_patterns",
+   "severity": "major",
+   "file": "src/orders/models.py",
+   "line": 30,
+   "title": "Mutable default argument",
+   "roast": "`items=[]` as a default. Every order now shares one shopping cart. Communism, but for bugs.",
+   "lesson": "Defaults are evaluated once at definition time; the list is shared across calls.",
+   "fix": "def __init__(self, items: list | None = None):\n    self.items = items or []",
+   "learn": "Python gotchas \u00b7 mutable defaults"
+  }
+ ]
+}
