@@ -133,5 +133,42 @@
    "fix": "def __init__(self, items: list | None = None):\n    self.items = items or []",
    "learn": "Python gotchas \u00b7 mutable defaults"
   }
+ ],
+ "patterns": [
+  {
+   "name": "Every gateway call swallows errors the same way",
+   "severity": "critical",
+   "files": [
+    "src/payments/service.py",
+    "src/payments/refunds.py",
+    "src/payouts/worker.py"
+   ],
+   "seen": "Five calls to the payment gateway are wrapped in try/except Exception, log a warning and carry on as if the call worked.",
+   "why": "A failed charge looks like a successful one. Nobody retries, and the money mismatch shows up weeks later in finance reports.",
+   "fix": "Catch only the gateway's timeout and decline errors in one shared helper.\nLet everything else raise so it gets noticed."
+  },
+  {
+   "name": "Payouts and ledger always change together",
+   "severity": "major",
+   "files": [
+    "src/payouts/worker.py",
+    "src/ledger/entries.py"
+   ],
+   "seen": "In the last 300 commits these two files changed together 41 times, but neither imports the other. They share a dict shape by habit.",
+   "why": "Change one without the other and the books stop balancing. The link lives only in people's heads.",
+   "fix": "Give the shared record a name: a LedgerEntry dataclass used by both files."
+  },
+  {
+   "name": "Three ways to read config",
+   "severity": "minor",
+   "files": [
+    "src/settings.py",
+    "src/payouts/worker.py",
+    "src/api/app.py"
+   ],
+   "seen": "os.environ in one place, a settings module in another, and a YAML file read by hand in a third.",
+   "why": "Nobody knows which one wins, so a setting changed in one place silently does nothing.",
+   "fix": "Read everything through src/settings.py and delete the other two paths."
+  }
  ]
 }

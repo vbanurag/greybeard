@@ -17,7 +17,22 @@ Claude Code plugin. `/greybeard` tears down a branch, a PR or the whole master b
 | Libraries | hand-rolled code a library does better, dated libs with modern alternatives |
 | CPU / perf | O(n²) loops, per-call regex compiles, blocking I/O on the event loop |
 
-Every finding has a severity, `file:line`, a one-line roast, **why it matters**, a **fix**, and what to **go read**.
+Every finding has a severity, `file:line`, a one-line roast, **why it matters**, a **fix**, and what to **go read**, all in plain words anyone on the team can follow.
+
+## Hidden patterns
+
+Single findings show one bad line. Greybeard also steps back and looks for habits that span files, the kind no single diff reveals:
+
+- the same mistake repeated in several places
+- copy-pasted code that has started to drift apart
+- files that always change together in git history but never import each other
+- secret rules: magic strings or dict shapes everyone "just knows"
+- three different ways of doing one thing (errors, config, logging)
+- dead flags and functions, and hot spots that change often and are complex
+
+Each pattern names the files, what was seen, why it hurts and the fix.
+
+![Hidden patterns](docs/screenshots/hidden-patterns.png)
 
 ## Usage
 
@@ -35,6 +50,7 @@ The band above the prompt shows the current repo's last score with **Roast branc
 
 - Score ring with grade, Greybeard's verdict, six-axis radar and scorecard
 - Damage report, score trend across roasts, history picker
+- **Hidden patterns**: habits across files, each with the files involved (click one to filter)
 - **Hall of shame**: worst files with the kinds of issues in each — click one to see only its findings
 - Findings filterable by axis, severity, file and text; one-click copy of every fix
 - Light and dark theme; **Export PDF** prints a clean light report for the selected project

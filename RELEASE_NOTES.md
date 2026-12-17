@@ -1,4 +1,4 @@
-# Greybeard v0.3.2: cut the slop, challenge every line
+# Greybeard v0.4.0: cut the slop, challenge every line
 
 ## The problem
 
@@ -55,7 +55,9 @@ Each roast is saved to a per-project dashboard (`~/.greybeard/dashboard.html`):
 
 A band row above the prompt shows the current repo's last score, with buttons to roast the branch, roast master or open the dashboard.
 
-## New in v0.3.x
+## What's new
+
+- **0.4.0**: hidden patterns. Greybeard now steps back from single lines and finds habits that span files: the same mistake in five places, copy-paste that has drifted, files that always change together in git history, secret rules nobody wrote down, and three ways of doing one thing. Each pattern lists its files, what was seen, why it hurts and the fix, in its own dashboard section. Lessons and fixes are now written in plain words anyone on the team can follow.
 
 - **0.3.0**: the first release. Roasts of a branch, a PR or master; the dashboard, Hall of shame, PDF export and band row.
 - **0.3.1**: security hardening. Project names are validated before they become folder paths, the Chrome PDF call passes an explicit argument list with no shell, and SKILL.md declares its MIT license.

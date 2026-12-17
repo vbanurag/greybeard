@@ -153,11 +153,15 @@ select{appearance:none;background:var(--card);color:var(--text);border:1px solid
 .fb h5 svg.i{width:13px;height:13px}
 .fb p{margin:0;color:var(--text2)}
 .code{position:relative}
+.code pre{padding-right:44px}
 pre{background:var(--code-bg);border:1px solid var(--line);border-radius:12px;padding:12px 14px;margin:0;white-space:pre-wrap;word-break:break-word;color:var(--code)}
 .copy{position:absolute;top:7px;right:7px;padding:5px;border-radius:7px;border:1px solid var(--line);background:var(--card-solid);color:var(--muted);cursor:pointer;display:grid}
 .copy svg.i{width:13px;height:13px}
 .learn{display:flex;align-items:center;gap:8px;padding:10px 20px;border-top:1px solid var(--line);font-size:12.5px;color:var(--violet);background:color-mix(in srgb,var(--violet) 5%,transparent)}
 .learn span{color:var(--muted)}
+.pattern .pfiles{display:flex;flex-wrap:wrap;gap:6px;padding:12px 20px 0}
+.pattern .pfiles .chip-s{cursor:pointer;font-family:var(--mono);font-size:11.5px}
+.pattern .pfiles .chip-s:hover{border-color:var(--fire)}
 .finding.critical{box-shadow:inset 3px 0 0 var(--crit)}
 .finding.major{box-shadow:inset 3px 0 0 var(--major)}
 .finding.minor{box-shadow:inset 3px 0 0 var(--minor)}
@@ -221,6 +225,7 @@ const ICONS = {
   trend:'M22 7 13.5 15.5 8.5 10.5 2 17 M16 7h6v6',
   flame:'M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.2.3 1.6 1.4 3 2.5 3.7z',
   list:'M8 6h13 M8 12h13 M8 18h13 M3 6h.01 M3 12h.01 M3 18h.01',
+  eye:'M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z M12 15a3 3 0 1 0 0-6 3 3 0 0 0 0 6z',
   award:'M12 15a7 7 0 1 0 0-14 7 7 0 0 0 0 14z M8.2 13.9 7 23l5-3 5 3-1.2-9.1',
 };
 const ic = (n, cls="i") => `<svg class="${cls}" viewBox="0 0 24 24"><path d="${ICONS[n]}"/></svg>`;
@@ -322,6 +327,16 @@ function findingCard(f){
     ${f.learn?`<div class="learn">${ic("book")}<span>Go read:</span>${esc(f.learn)}</div>`:""}</div>`;
 }
 
+function patternCard(p){
+  return `<div class="card finding pattern ${p.severity}">
+    <div class="fh"><span class="ic" style="background:color-mix(in srgb,var(--fire) 14%,transparent);color:var(--fire)">${ic("eye")}</span><div style="flex:1;min-width:0">
+      <div class="fmeta"><span class="sev ${p.severity}">${p.severity}</span><span class="chip-s">${p.files.length} files</span></div>
+      <h4>${esc(p.name)}</h4></div></div>
+    <div class="pfiles">${p.files.map(f=>`<span class="chip-s" data-file="${esc(f)}" title="Show findings in this file">${ic("file")}${esc(f)}</span>`).join("")}</div>
+    <div class="fb"><div><h5>${ic("eye")}What I saw</h5><p>${esc(p.seen)}</p><h5 style="margin-top:12px">${ic("bulb")}Why it hurts</h5><p>${esc(p.why)}</p></div>
+      <div><h5>${ic("wrench")}Fix</h5><div class="code"><pre>${esc(p.fix)}</pre><button class="copy" title="Copy fix" data-copy="${esc(p.fix)}">${ic("copy")}</button></div></div></div></div>`;
+}
+
 function render(){
   sidebar();
   const main = document.getElementById("main");
@@ -350,7 +365,7 @@ function render(){
       <div class="says"><img src="${LOGO}" alt="">Greybeard says</div>
       <p class="verdict">${esc(r.verdict)}</p><p class="summary">${esc(r.summary||"")}</p>
       <div class="kpis"><div class="kpi"><b>${F.length}</b><span>findings</span></div><div class="kpi"><b style="color:var(--crit)">${F.filter(f=>f.severity==="critical").length}</b><span>critical</span></div>
-        <div class="kpi"><b>${new Set(F.map(f=>f.file)).size}</b><span>files hit</span></div><div class="kpi"><b>${rs.length}</b><span>roasts</span></div>${delta?`<div class="kpi"><b>${delta}</b><span>vs previous</span></div>`:""}</div>
+        <div class="kpi"><b>${new Set(F.map(f=>f.file)).size}</b><span>files hit</span></div>${r.patterns?.length?`<div class="kpi"><b>${r.patterns.length}</b><span>hidden patterns</span></div>`:""}<div class="kpi"><b>${rs.length}</b><span>roasts</span></div>${delta?`<div class="kpi"><b>${delta}</b><span>vs previous</span></div>`:""}</div>
     </div></div>
 
     <div class="grid row2">
@@ -367,6 +382,9 @@ function render(){
         ${r.wins?.length?`<div class="wins"><h3 style="margin-bottom:6px">${ic("award")}Grudging respect</h3>${r.wins.map(w=>`<div>${ic("check")}${esc(w)}</div>`).join("")}</div>`:""}</div>
     </div>
   </div>
+
+  ${r.patterns?.length?`<div class="sec-title"><h2 style="display:flex;align-items:center;gap:8px">${ic("eye")}Hidden patterns</h2><span class="chip-s">habits across ${new Set(r.patterns.flatMap(p=>p.files)).size} files</span></div>
+  <div class="grid">${r.patterns.map(patternCard).join("")}</div>`:""}
 
   <div class="sec-title" id="findings"><h2>Findings</h2><span style="display:flex;gap:10px;align-items:center">${state.file?`<span class="filechip">${ic("file")}${esc(state.file)}<button id="clearfile" title="Show all files">×</button></span>`:""}<span style="color:var(--muted);font-size:13px">${shown.length} of ${F.length} shown</span></span></div>
   <div class="toolbar">

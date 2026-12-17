@@ -39,6 +39,11 @@ def validate(r: dict) -> None:
         assert f.get("severity") in SEVERITIES, f"findings[{i}].severity invalid: {f.get('severity')}"
         for k in ("file", "title", "roast", "lesson", "fix"):
             assert f.get(k), f"findings[{i}].{k} missing"
+    for i, p in enumerate(r.get("patterns", [])):
+        assert p.get("severity") in SEVERITIES, f"patterns[{i}].severity invalid: {p.get('severity')}"
+        assert isinstance(p.get("files"), list) and p["files"], f"patterns[{i}].files must be a non-empty list"
+        for k in ("name", "seen", "why", "fix"):
+            assert p.get(k), f"patterns[{i}].{k} missing"
 
 
 def add(path: str) -> Path:
@@ -106,6 +111,13 @@ def selftest() -> None:
         except AssertionError:
             continue
         raise SystemExit(f"selftest failed: project name {bad!r} accepted")
+    pattern = {"name": "n", "severity": "major", "files": ["a.py", "b.py"], "seen": "s", "why": "w", "fix": "f"}
+    validate({**sample, "patterns": [pattern]})
+    try:
+        validate({**sample, "patterns": [{**pattern, "files": []}]})
+        raise SystemExit("selftest failed: pattern without files accepted")
+    except AssertionError:
+        pass
     sample["findings"][0]["category"] = "vibes"
     try:
         validate(sample)

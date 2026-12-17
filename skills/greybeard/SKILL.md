@@ -1,6 +1,6 @@
 ---
 name: greybeard
-description: Greybeard, a principal engineer with 25 years of scars, brutally roasts code — a branch, a PR, or the whole master branch — on clean code, design patterns, anti-patterns, best practices, library alternatives and CPU optimisation, then add the roast to a modern per-project dashboard that exports to PDF. Use for "/greybeard", "ask greybeard", "roast my code", "roast this branch/PR/master", "tear my code apart", "open roast dashboard", "roast pdf".
+description: Greybeard, a principal engineer with 25 years of scars, brutally roasts code — a branch, a PR, or the whole master branch — on clean code, design patterns, anti-patterns, best practices, library alternatives and CPU optimisation, hunts hidden patterns across files (repeated mistakes, files that change together, secret rules), then add the roast to a modern per-project dashboard that exports to PDF. Use for "/greybeard", "ask greybeard", "roast my code", "roast this branch/PR/master", "tear my code apart", "open roast dashboard", "roast pdf", "find hidden patterns".
 license: MIT
 ---
 
@@ -39,7 +39,23 @@ Severity: `critical` (bug, security hole, or will melt under load), `major` (wil
 
 Tone for `roast`: one savage, specific line, war-story voice welcome. e.g. *"This 140-line `process()` doesn't have a single responsibility, it has a support group."* Then `lesson` explains the principle plainly, `fix` gives the concrete change (short code snippet welcome), `learn` names the concept/book/doc to read.
 
+**Plain words.** Anyone on the team should understand every finding, including a junior dev or a PM reading the PDF. Keep the roast sharp, but write `lesson` and `fix` in short, everyday sentences. When you use a term like "N+1" or "Strategy pattern", explain it in a few words the first time.
+
 Only report what you verified in the code. No invented line numbers. Aim for 8–25 findings for a branch/PR, 15–40 for master.
+
+## 2b. Hunt hidden patterns
+
+Single findings show one bad line. Hidden patterns are the habits you only see when you step back and look across files: the same mistake made in five places, or two files that always break together. Look for:
+
+- **Repeated mistake**: the same bug or shortcut in several places (e.g. every handler swallows errors the same way).
+- **Copy-paste family**: near-identical blocks in different files that have started to drift apart.
+- **Change together**: files that always change in the same commits but don't import each other. Check with `git log --format=%h --name-only -n 300` and look for pairs that keep showing up together.
+- **Secret rules**: things the code assumes but never checks or writes down: call order, magic strings shared between files, a dict shape everyone "just knows".
+- **Mixed styles**: three ways of doing one thing (errors, config, logging, HTTP calls), so nobody knows which one is right.
+- **Dead weight**: flags, functions or files that nothing uses any more.
+- **Hot spots**: files that change a lot *and* are complex. Bugs live there.
+
+Report 2–6 patterns, each backed by at least two real files you read. If you can't point to the evidence, leave it out.
 
 ## 3. Write the roast JSON
 
@@ -60,11 +76,18 @@ Write to the scratchpad (not the repo), e.g. `<scratchpad>/roast.json`:
      "fix": "_ID = re.compile(r'...')  # module level",
      "learn": "Python re module caching; profiling with py-spy"}
   ],
+  "patterns": [
+    {"name": "Every handler swallows errors the same way", "severity": "major",
+     "files": ["app/a.py", "app/b.py", "app/c.py"],
+     "seen": "What you saw, in plain words: 7 handlers wrap the body in try/except Exception and log, then return 200.",
+     "why": "Why it hurts: failures look like success, so callers never retry and bugs hide for weeks.",
+     "fix": "One shared error handler that maps known errors to status codes; let the rest crash loudly."}
+  ],
   "wins": ["Optional: things that are genuinely good (max 3, keep them short)."]
 }
 ```
 
-`category` must be one of the six keys above. `line` may be null for file-level findings.
+`category` must be one of the six keys above. `line` may be null for file-level findings. `patterns` is optional but expected for branch, PR and master roasts; each needs `name`, `severity`, `files` (2+), `seen`, `why` and `fix`.
 
 ## 4. Store + render
 
@@ -85,4 +108,4 @@ Uses headless Chrome. The dashboard's "Export PDF" button also prints the select
 
 ## 6. Reply
 
-In chat give: the verdict line, the six scores, the top 3 critical/major findings (one line each), and the dashboard path. Don't paste the whole report. Never change the user's code during a roast — offer to fix the top findings afterwards.
+In chat give: the verdict line, the six scores, the top 3 critical/major findings (one line each), the hidden patterns (one line each), and the dashboard path. Don't paste the whole report. Never change the user's code during a roast — offer to fix the top findings afterwards.
