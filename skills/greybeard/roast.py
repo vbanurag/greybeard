@@ -4,6 +4,7 @@
 Usage: roast.py add <file.json> | render | open | pdf <project> | selftest
 """
 import json
+import re
 import shutil
 import subprocess
 import sys
@@ -15,6 +16,7 @@ HOME = Path.home() / ".greybeard"
 DATA = HOME / "data"
 DASH = HOME / "dashboard.html"
 TEMPLATE = Path(__file__).with_name("dashboard.html")
+PROJECT_NAME = re.compile(r"^[A-Za-z0-9._-]{1,100}$")  # it becomes a folder name: no slashes, no ".."
 CATEGORIES = ("clean_code", "design_patterns", "anti_patterns", "best_practices", "libraries", "cpu")
 SEVERITIES = ("critical", "major", "minor")
 CHROME = (
@@ -27,6 +29,7 @@ CHROME = (
 def validate(r: dict) -> None:
     for key in ("project", "scope", "verdict", "scores", "findings"):
         assert key in r, f"missing '{key}'"
+    assert PROJECT_NAME.match(r["project"]) and r["project"] not in (".", ".."), "project must be a plain folder name (letters, digits, . _ -)"
     assert r["scope"].get("mode") in ("branch", "pr", "master"), "scope.mode must be branch|pr|master"
     for c in CATEGORIES:
         s = r["scores"].get(c)
@@ -81,10 +84,11 @@ def pdf(project: str) -> Path:
     out = HOME / "pdf" / f"{project}-{datetime.now():%Y-%m-%d}.pdf"
     out.parent.mkdir(parents=True, exist_ok=True)
     out.unlink(missing_ok=True)  # so a stale PDF from earlier today cannot pass the check below
-    url = f"{DASH.as_uri()}?project={urllib.parse.quote(project)}&print=1"
-    subprocess.run([chrome, "--headless=new", "--disable-gpu", "--no-pdf-header-footer",
-                    "--virtual-time-budget=3000", f"--print-to-pdf={out}", url],
-                   capture_output=True)  # Chrome can exit non-zero on teardown after writing the PDF
+    query = urllib.parse.urlencode({"project": project, "print": 1})
+    argv = [chrome, "--headless=new", "--disable-gpu", "--no-pdf-header-footer", "--virtual-time-budget=3000",
+            "--print-to-pdf=" + str(out), DASH.as_uri() + "?" + query]
+    # argv list with shell=False: nothing is parsed by a shell. Chrome can exit non-zero on teardown after writing the PDF.
+    subprocess.run(argv, shell=False, capture_output=True, check=False)
     assert out.exists() and out.stat().st_size > 0, "Chrome did not write the PDF — use the dashboard's Export PDF button"
     print(out)
     return out
@@ -96,6 +100,12 @@ def selftest() -> None:
                   {"category": "cpu", "severity": "major", "file": "a.py", "title": "t",
                    "roast": "r", "lesson": "l", "fix": "f"}]}
     validate(sample)
+    for bad in ("../etc", "a/b", ".."):
+        try:
+            validate({**sample, "project": bad})
+        except AssertionError:
+            continue
+        raise SystemExit(f"selftest failed: project name {bad!r} accepted")
     sample["findings"][0]["category"] = "vibes"
     try:
         validate(sample)

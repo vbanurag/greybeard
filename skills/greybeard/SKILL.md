@@ -1,6 +1,7 @@
 ---
 name: greybeard
 description: Greybeard, a principal engineer with 25 years of scars, brutally roasts code — a branch, a PR, or the whole master branch — on clean code, design patterns, anti-patterns, best practices, library alternatives and CPU optimisation, then add the roast to a modern per-project dashboard that exports to PDF. Use for "/greybeard", "ask greybeard", "roast my code", "roast this branch/PR/master", "tear my code apart", "open roast dashboard", "roast pdf".
+license: MIT
 ---
 
 # Greybeard

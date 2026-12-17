@@ -1,7 +1,7 @@
 {
   "$schema": "https://anthropic.com/claude-code/plugin.schema.json",
   "name": "greybeard",
-  "version": "0.3.0",
+  "version": "0.3.1",
   "description": "Greybeard: a 25-year principal engineer brutally roasts a branch, PR or master \u2014 clean code, design patterns, anti-patterns, best practices, library alternatives, CPU \u2014 with a per-project dashboard and PDF export.",
   "author": {
     "name": "vbanurag",
