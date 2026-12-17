@@ -52,7 +52,7 @@ Screenshots use the fictional demo data in `docs/demo/`.
 ## Install
 
 ```
-claude plugin marketplace add ~/Desktop/project/greybeard
+claude plugin marketplace add vbanurag/greybeard
 claude plugin install greybeard@greybeard
 ```
 
