@@ -1,0 +1,30 @@
+skills/greybeard/dashboard.html
+  s_0e0e2e2becdcad::t_5913c81ebfdd11 287
+  s_0e0e2e2becdcad::t_c1a2c539f98681 69-70,239-240,288,326,337,371-372,376-377,379,383-386,390
+skills/greybeard/SKILL.md
+  s_0e0e2e2becdcad::t_c1a2c539f98681 42-48,117
+.claude-plugin/plugin.json
+  s_0e0e2e2becdcad::t_c7990ee4737855 4
+README.md
+  s_0e0e2e2becdcad::t_5d69defead40aa 53
+RELEASE_NOTES.md
+  s_0e0e2e2becdcad::t_779bf571a0a8d6 1,60
+docs/demo/acme-2.json
+  s_0e0e2e2becdcad::t_a304efc225c421 10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "8b8695d8e71a257978c1f29d73637a664d4c610f",
+  "prompts": {},
+  "sessions": {
+    "s_0e0e2e2becdcad": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1b71991a-41cd-4443-9a15-9d8afaae9539",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "anurag sharma <anurag1.sharma@1mg.com>"
+    }
+  }
+}
