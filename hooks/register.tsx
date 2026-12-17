@@ -40,7 +40,24 @@ export const register: Register = on => {
     if (e.props.hasSurvey || r === null) return next(e)
 
     const { Box, Button, Text } = $.ui.resolve(e)
-    const roast = (target: string) => () => void $.prompt.submit({ text: `/greybeard:greybeard ${target}` })
+    // A slash command must go through $.command.run; $.prompt.submit only sends text to the model.
+    const fail = (err: unknown) => $.ui.toast(`greybeard: ${err instanceof Error ? err.message : String(err)}`)
+    const roast = (target: string) => () => {
+      void (async () => {
+        const names = (await $.command.list()).map(c => c.name)
+        const command = names.find(n => n === 'greybeard:greybeard') ?? names.find(n => n === 'greybeard')
+        if (!command) return fail('the /greybeard command is not loaded; restart Claude Code')
+        await $.command.run({ command, args: target })
+      })().catch(fail)
+    }
+    const openDashboard = () => {
+      void (async () => {
+        const home = await $.env.get('HOME')
+        // Absolute opener: the editor's PATH may not include python3 or open.
+        const res = await $.process.run(['/usr/bin/open', `${home}/.greybeard/dashboard.html`])
+        if (res.exitCode !== 0) fail(res.stderr.trim() || 'no dashboard yet; run a roast first')
+      })().catch(fail)
+    }
     const score = r.overall === null
       ? 'no roast yet. Brave.'
       : `${r.overall}/10 · ${r.critical} critical · ${r.findings} findings · ${r.date}`
@@ -54,7 +71,7 @@ export const register: Register = on => {
         <Button
           key="dash"
           label="Dashboard"
-          onPress={() => void $.process.run(['python3', `${$.plugin.root}/skills/greybeard/roast.py`, 'open'])}
+          onPress={openDashboard}
         />
       </Box>
     )
