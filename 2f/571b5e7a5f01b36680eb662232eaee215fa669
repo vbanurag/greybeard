@@ -1,0 +1,44 @@
+skills/greybeard/roast.py
+  s_0e0e2e2becdcad::t_33d0d625f50f9b 87-88
+  s_0e0e2e2becdcad::t_19924dab909c76 48,83
+docs/demo/orders.json
+  s_0e0e2e2becdcad::t_21949b3fd6f510 1-58
+skills/greybeard/dashboard.html
+  s_0e0e2e2becdcad::t_76c591ae1e6440 87-88,178,364-365
+  s_0e0e2e2becdcad::t_c6d08fa63761eb 2,9-23,26-65,67-86,89-98,100-107,117,119-170,172-174,176-177,179,186-187,195-228,230,232,238-239,242-243,245-248,251-279,282-284,286-292,305,307-308,314,316-322,329,333-335,337-338,341-346,349-363,367,372-376,378-379,382-384,387-388,392
+  s_0e0e2e2becdcad::t_44b02c84f0a1aa 108-116,118,294-301,310,332,336,366,371,385-386
+  s_0e0e2e2becdcad::t_ab8ce59d98fd22 235-237
+  s_0e0e2e2becdcad::t_5b42e013db59c4 293
+docs/demo/acme-0.json
+  s_0e0e2e2becdcad::t_21949b3fd6f510 1-137
+docs/demo/acme-1.json
+  s_0e0e2e2becdcad::t_21949b3fd6f510 1-137
+docs/demo/legacy.json
+  s_0e0e2e2becdcad::t_21949b3fd6f510 1-55
+docs/demo/acme-2.json
+  s_0e0e2e2becdcad::t_21949b3fd6f510 1-137
+docs/brand/logo.svg
+  s_0e0e2e2becdcad::t_42897faa6cd616 1
+.claude-plugin/plugin.json
+  s_0e0e2e2becdcad::t_f58bf8b9ff1383 4-15,17-18
+README.md
+  s_0e0e2e2becdcad::t_a94db4ea274327 1-3,5,7,9-40,42-61
+skills/greybeard/SKILL.md
+  s_0e0e2e2becdcad::t_5025fd27370874 22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.7",
+  "base_commit_sha": "2f571b5e7a5f01b36680eb662232eaee215fa669",
+  "prompts": {},
+  "sessions": {
+    "s_0e0e2e2becdcad": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "1b71991a-41cd-4443-9a15-9d8afaae9539",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "anurag sharma <anurag1.sharma@1mg.com>"
+    }
+  }
+}
